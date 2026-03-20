@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>China Visa Wizard (Unofficial)</title>
+  <meta name="description" content="An IRCC-style wizard for China entry rules (unofficial). Always verify with official sources." />
+  <style>
+    :root{
+      --bg:#0b0f17;
+      --panel:#0f1624;
+      --panel2:#0c1321;
+      --text:#e8eefc;
+      --muted:#aab7d6;
+      --line:rgba(255,255,255,.08);
+      --brand:#7aa7ff;
+      --ok:#37d67a;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 900px at 10% 0%, rgba(122,167,255,.18), transparent 55%),
+                  radial-gradient(1000px 700px at 90% 0%, rgba(55,214,122,.10), transparent 50%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    a{ color:var(--brand); text-decoration:none }
+    a:hover{ text-decoration:underline }
+    .wrap{ max-width:1100px; margin:0 auto; padding:28px 18px 70px }
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:18px; margin-bottom:18px;
+    }
+    .logo{
+      display:flex; align-items:center; gap:12px;
+    }
+    .mark{
+      width:42px; height:42px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(122,167,255,.95), rgba(122,167,255,.25));
+      box-shadow: 0 10px 30px rgba(122,167,255,.18);
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+    }
+    .mark svg{ opacity:.95 }
+    .title h1{ margin:0; font-size:18px; letter-spacing:.2px }
+    .title p{ margin:2px 0 0; color:var(--muted); font-size:13px }
+    nav{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .tab:hover{ transform: translateY(-1px); background: rgba(255,255,255,.05); }
+    .tab.active{
+      border-color: rgba(122,167,255,.45);
+      background: rgba(122,167,255,.10);
+    }
+
+    .grid{ display:grid; grid-template-columns: 1.08fr .92fr; gap:14px; }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:16px 16px 12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.08);
+    }
+    .card .hd h2{ margin:0; font-size:15px; letter-spacing:.2px }
+    .card .hd p{ margin:6px 0 0; color:var(--muted); font-size:13px }
+    .card .bd{ padding:16px; }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 600px){ .row{ grid-template-columns: 1fr; } }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.16);
+      color: var(--text);
+      outline:none;
+    }
+    input::placeholder{ color: rgba(170,183,214,.6); }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(122,167,255,.45);
+      box-shadow: 0 0 0 4px rgba(122,167,255,.10);
+    }
+    .hint{ font-size:12px; color:var(--muted); margin-top:6px; }
+    .switches{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+    }
+    @media (max-width: 600px){ .switches{ grid-template-columns: 1fr; } }
+    .pill{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      padding:10px 12px;
+      border-radius: 14px;
+      display:flex; gap:10px; align-items:flex-start;
+      cursor:pointer;
+      transition: background .15s ease, border-color .15s ease, transform .08s ease;
+      user-select:none;
+    }
+    .pill:hover{ transform: translateY(-1px); background: rgba(255,255,255,.05); }
+    .pill.active{
+      border-color: rgba(122,167,255,.45);
+      background: rgba(122,167,255,.10);
+    }
+    .pill .k{
+      width:18px; height:18px; border-radius:6px;
+      border:1px solid var(--line);
+      display:grid; place-items:center;
+      margin-top:1px;
+      background: rgba(0,0,0,.18);
+      font-size:12px; color:var(--muted);
+    }
+    .pill.active .k{
+      border-color: rgba(122,167,255,.55);
+      color: rgba(122,167,255,.95);
+      background: rgba(122,167,255,.12);
+    }
+    .pill b{ font-size:13px; }
+    .pill small{ color:var(--muted); display:block; margin-top:2px; font-size:12px; }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn{
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      cursor:pointer;
+      font-size:13px;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.05); }
+    .btn.primary{
+      border-color: rgba(122,167,255,.45);
+      background: rgba(122,167,255,.10);
+    }
+    .btn.danger{
+      border-color: rgba(255,107,107,.45);
+      background: rgba(255,107,107,.08);
+    }
+
+    .result{
+      border-radius: var(--radius);
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      overflow:hidden;
+    }
+    .statusbar{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 14px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.10);
+      gap:10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      font-size:12px;
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+    .dot{ width:9px; height:9px; border-radius:99px; background: var(--muted); }
+    .badge.ok{ border-color: rgba(55,214,122,.45); background: rgba(55,214,122,.10); }
+    .badge.ok .dot{ background: var(--ok); }
+    .badge.warn{ border-color: rgba(255,204,102,.45); background: rgba(255,204,102,.10); }
+    .badge.warn .dot{ background: var(--warn); }
+    .badge.bad{ border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.10); }
+    .badge.bad .dot{ background: var(--bad); }
+
+    .result .content{ padding:14px; }
+    .result h3{ margin:0 0 8px; font-size:16px; letter-spacing:.2px; }
+    .result p{ margin:0 0 10px; color: rgba(232,238,252,.92); }
+    .list{ margin:10px 0 0; padding:0 0 0 18px; color: rgba(232,238,252,.92); }
+    .list li{ margin:6px 0; }
+    .muted{ color: var(--muted); }
+    .mono{ font-family:var(--mono); font-size:12px; color: rgba(170,183,214,.9); }
+    .hr{ height:1px; background: var(--line); margin:12px 0; }
+    .kvs{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 600px){ .kvs{ grid-template-columns: 1fr; } }
+    .kv{
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+    .kv .k{ color:var(--muted); font-size:12px; }
+    .kv .v{ margin-top:2px; font-size:13px; }
+    details{
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.02);
+      padding:10px 12px;
+    }
+    details summary{
+      cursor:pointer;
+      color: rgba(232,238,252,.95);
+      font-size:13px;
+      user-select:none;
+    }
+    details > *:not(summary){ margin-top:10px; }
+    .searchRow{ display:flex; gap:10px; flex-wrap:wrap; }
+    .searchRow input{ flex:1; min-width:240px; }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .chip{
+      display:inline-flex; align-items:center;
+      padding:6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: rgba(232,238,252,.92);
+      font-size:12px;
+    }
+    footer{
+      margin-top:18px;
+      color: var(--muted);
+      font-size:12px;
+    }
+    .page{ display:none; }
+    .page.active{ display:block; }
+    .smallNote{ font-size:12px; color: var(--muted); margin-top:8px; }
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      font-size:13px;
+      vertical-align:top;
+    }
+    .table th{ color: rgba(232,238,252,.95); background: rgba(255,255,255,.03); }
+    .table td{ color: rgba(232,238,252,.92); }
+    .table tr:last-child td{ border-bottom:none; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" stroke="white" stroke-opacity=".9" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <div class="title">
+          <h1>China Visa Wizard (Unofficial)</h1>
+          <p>Fast, readable guidance — always verify with official sources.</p>
+        </div>
+      </div>
+      <nav>
+        <button class="tab active" data-tab="wizard">Wizard</button>
+        <button class="tab" data-tab="library">Policy library</button>
+        <button class="tab" data-tab="about">About & sources</button>
+      </nav>
+    </header>
+
+    <!-- WIZARD -->
+    <section class="page active" id="page-wizard">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <h2>1) Tell us your trip</h2>
+            <p>We’ll route you to the most likely rule set: visa-free entry, TWOV transit, or visa required.</p>
+          </div>
+          <div class="bd">
+            <div class="row">
+              <div>
+                <label for="nationality">Passport nationality</label>
+                <input id="nationality" list="countryList" placeholder="e.g., Canada, Mexico, Japan" />
+                <datalist id="countryList"></datalist>
+                <div class="hint">Tip: type a few letters, then pick from suggestions.</div>
+              </div>
+              <div>
+                <label for="purpose">Purpose</label>
+                <select id="purpose">
+                  <option value="tourism">Tourism / visit</option>
+                  <option value="business">Business meetings / trade</option>
+                  <option value="family">Family visit / private affairs</option>
+                  <option value="transit">Transit to a third country/region</option>
+                  <option value="study">Study</option>
+                  <option value="work">Work</option>
+                  <option value="journalism">Journalism / reporting</option>
+                  <option value="other">Other / not sure</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:10px">
+              <div>
+                <label for="days">Length of stay (days)</label>
+                <input id="days" type="number" min="1" max="365" value="10" />
+                <div class="hint">If you’re transiting, enter the total time you’ll be in mainland China.</div>
+              </div>
+              <div>
+                <label for="scope">Where will you go?</label>
+                <select id="scope">
+                  <option value="mainland">Mainland China (general)</option>
+                  <option value="hainan">Hainan only</option>
+                  <option value="prdtour">Pearl River Delta (HK/Macau tour group)</option>
+                  <option value="aseantour">Guilin / Xishuangbanna (ASEAN tour group)</option>
+                  <option value="sezvoa">Shenzhen / Zhuhai / Xiamen (SEZ visa on arrival)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="switches" id="switches">
+              <div class="pill" data-flag="thirdCountry" title="TWOV requires a third-country/region itinerary">
+                <div class="k">✓</div>
+                <div>
+                  <b>I have confirmed onward tickets to a third country/region</b>
+                  <small>Needed for 24h TWOV and 240h TWOV transit programs.</small>
+                </div>
+              </div>
+              <div class="pill" data-flag="leavePort" title="Leaving the port area can change 24h TWOV handling">
+                <div class="k">✓</div>
+                <div>
+                  <b>I need to leave the airport/port area during transit</b>
+                  <small>24h TWOV generally requires staying in the port’s restricted area unless you obtain a temporary entry permit.</small>
+                </div>
+              </div>
+              <div class="pill" data-flag="multiCity" title="Multiple stops inside mainland can affect TWOV in practice">
+                <div class="k">✓</div>
+                <div>
+                  <b>I have multiple stops in mainland China</b>
+                  <small>Possible under 24h TWOV at many ports, but can be refused depending on circumstances and port practice.</small>
+                </div>
+              </div>
+              <div class="pill" data-flag="hkMacauGroup" title="PRD scheme requires HK/Macau-based travel agency group">
+                <div class="k">✓</div>
+                <div>
+                  <b>I’m entering from Hong Kong/Macau with an approved tour group</b>
+                  <small>Relevant for the Pearl River Delta 6-day tour-group waiver.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="btns">
+              <button class="btn primary" id="btnCheck">Check eligibility</button>
+              <button class="btn" id="btnExample">Load an example</button>
+              <button class="btn danger" id="btnReset">Reset</button>
+            </div>
+
+            <div class="smallNote">
+              This tool is opinionated UX over public policy summaries. If you’re close to the line (e.g., journalism, work, study, past immigration issues), treat results as “triage,” not legal advice.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <h2>2) Result</h2>
+            <p>A readable answer + the rule set it’s based on.</p>
+          </div>
+          <div class="bd">
+            <div class="result" id="result">
+              <div class="statusbar">
+                <div class="badge warn" id="badge"><span class="dot"></span><span id="badgeText">Not checked yet</span></div>
+                <div class="mono" id="ruleTag">rule: —</div>
+              </div>
+              <div class="content">
+                <h3 id="headline">Enter your trip details and hit “Check eligibility.”</h3>
+                <p id="summary" class="muted">We’ll show likely visa requirements for short stays, transit, and major special schemes.</p>
+
+                <div class="kvs" id="kvs" style="display:none">
+                  <div class="kv"><div class="k">Likely outcome</div><div class="v" id="kvOutcome"></div></div>
+                  <div class="kv"><div class="k">Why</div><div class="v" id="kvWhy"></div></div>
+                </div>
+
+                <div id="detailsWrap" style="display:none; margin-top:10px">
+                  <details open>
+                    <summary><b>Conditions to double-check</b></summary>
+                    <ul class="list" id="conditions"></ul>
+                  </details>
+                  <div style="height:10px"></div>
+                  <details>
+                    <summary><b>What to do next</b></summary>
+                    <ul class="list" id="nextSteps"></ul>
+                  </details>
+                  <div style="height:10px"></div>
+                  <details>
+                    <summary><b>Sources (clickable)</b></summary>
+                    <ul class="list" id="sources"></ul>
+                  </details>
+                </div>
+              </div>
+            </div>
+
+            <div class="smallNote" style="margin-top:10px">
+              For the “full picture,” go to <b>Policy library</b>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="page" id="page-library">
+      <div class="card">
+        <div class="hd">
+          <h2>Policy library</h2>
+          <p>Browse the main entry pathways: visa-free entry, TWOV transit, Hainan, tour groups, and visas on arrival.</p>
+        </div>
+        <div class="bd">
+          <div class="searchRow">
+            <input id="libSearch" placeholder="Search: e.g., 'Canada', 'Hainan', '240-hour', 'Shenzhen'" />
+            <button class="btn" id="btnExpandAll">Expand all</button>
+            <button class="btn" id="btnCollapseAll">Collapse all</button>
+          </div>
+          <div class="chips" style="margin-top:10px">
+            <span class="chip">Visa-free entry (ordinary passports)</span>
+            <span class="chip">24-hour TWOV (most nationalities)</span>
+            <span class="chip">240-hour TWOV (55 countries)</span>
+            <span class="chip">Hainan 30 days (59 countries)</span>
+            <span class="chip">Tour-group schemes</span>
+            <span class="chip">SEZ visa on arrival</span>
+            <span class="chip">Port visa / emergency VOA notes</span>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" open data-tags="visa-free entry ordinary passports 30 60 90">
+            <summary><b>Visa-free entry (ordinary passports)</b> — key lists & durations</summary>
+
+            <p class="muted">
+              From Wikipedia’s “Visa policy of mainland China.” For some nationalities there are extra caps (e.g., Belarus has an annual cap; Russia’s 30-day visa-free is listed as a time-limited trial). Always confirm current validity.
+            </p>
+
+            <div class="hr"></div>
+
+            <h3 style="margin:0 0 8px; font-size:14px">Permanent regime (selected)</h3>
+            <table class="table" aria-label="Permanent visa-free lists">
+              <thead><tr><th>Duration</th><th>Countries (as listed)</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>90 days</td><td>Albania; Armenia; Bosnia and Herzegovina; San Marino</td><td>From Wikipedia’s list.</td></tr>
+                <tr><td>60 days</td><td>Mauritius</td><td>From Wikipedia’s list.</td></tr>
+                <tr><td>30 days</td><td id="vf30Permanent"></td><td>Some entries have footnotes (e.g., Belarus cap; Ecuador suspension note).</td></tr>
+              </tbody>
+            </table>
+
+            <div style="height:12px"></div>
+
+            <h3 style="margin:0 0 8px; font-size:14px">Temporary regime (Wikipedia lists “until 31 Dec 2026”)</h3>
+            <table class="table" aria-label="Temporary visa-free lists">
+              <thead><tr><th>Duration</th><th>Countries (as listed)</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>30 days</td>
+                  <td id="vf30Temporary"></td>
+                  <td>
+                    Wikipedia lists EU member states (except Czech Republic and Lithuania) + other countries.
+                    Russia is listed separately with a different end date in the same section.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="smallNote">
+              Source: Wikipedia’s visa exemption section. (See About & sources for links.)
+            </div>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="24-hour twov transit without visa">
+            <summary><b>24-hour Transit Without a Visa (TWOV)</b> — baseline rule</summary>
+            <p>
+              National Immigration Administration (NIA): all open exit-entry ports implement a <b>24-hour visa-free transit</b> option for nationals of other countries transiting to a third country/region, provided they hold valid documents and confirmed onward tickets, and <b>do not leave the port’s restricted area</b>. If they need to leave, they must obtain a <b>temporary entry permit</b> at the port’s immigration authority. (Port practice can vary.)
+            </p>
+            <ul class="list">
+              <li>Best for: true short connections (same day / overnight) where you can remain within airport/port controls.</li>
+              <li>If you want to go landside: ask immigration about a temporary entry permit first.</li>
+              <li>Always carry: passport, onward ticket with confirmed seat, and (if needed) documentation for the destination.</li>
+            </ul>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" open data-tags="240-hour twov 10 days transit 55 countries 65 ports 24 provinces">
+            <summary><b>240-hour (10-day) Visa-free transit (TWOV)</b> — 55 countries, 65 ports, 24 provinces</summary>
+            <p>
+              NIA describes the current program as: nationals of <b>55 countries</b> may enter visa-free for up to <b>10 days (240 hours)</b> through designated ports (<b>65 open exit-entry ports</b> in <b>24 provinces/regions/municipalities</b>) while transiting to a third country/region, with confirmed onward tickets and within permitted areas. Work, study, and journalism/reporting require prior approval and appropriate visas.
+            </p>
+
+            <details>
+              <summary><b>Eligible countries (NIA list)</b></summary>
+              <div class="mono" id="twov55"></div>
+            </details>
+
+            <div style="height:10px"></div>
+
+            <details>
+              <summary><b>Core conditions (plain language)</b></summary>
+              <ul class="list">
+                <li>It must be a “third country/region” itinerary (e.g., A → China → B, where B ≠ A).</li>
+                <li>You must use a designated port and stay within permitted areas.</li>
+                <li>You need confirmed onward tickets with dates/seats.</li>
+                <li>Activities like <b>work</b>, <b>study</b>, and <b>news reporting</b> still require visas/approval.</li>
+              </ul>
+            </details>
+
+            <div class="smallNote">
+              Note: some older summaries still say “60 ports.” Policy pages are updated over time.
+            </div>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="hainan 30 days 59 countries visa-free">
+            <summary><b>Hainan visa-free program</b> — up to 30 days (59 countries)</summary>
+            <p class="muted">
+              Wikipedia summary: expanded May 2018 to 59 countries for up to 30 days; in July 2019, purposes expanded beyond tourism (e.g., business, visiting, medical, conferences) but excluding work and study; also moved toward self-application / entity invitation rather than travel-agency mediation.
+            </p>
+
+            <details>
+              <summary><b>Eligible countries (Wikipedia list)</b></summary>
+              <div class="mono" id="hainan59"></div>
+              <div class="smallNote">
+                Wikipedia notes: British eligibility applies to British citizens.
+              </div>
+            </details>
+
+            <ul class="list">
+              <li>Scope: “Hainan only” — going elsewhere in mainland China usually breaks the Hainan-only waiver.</li>
+              <li>Purposes: broader than tourism (per Wikipedia), but <b>not work/study</b>.</li>
+            </ul>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="tour groups asean guilin xishuangbanna pearl river delta">
+            <summary><b>Tour-group schemes</b> — ASEAN 6 days; Pearl River Delta 6 days; cruise tours; other</summary>
+
+            <details>
+              <summary><b>ASEAN tour groups (Guilin / Xishuangbanna) — max 6 days</b></summary>
+              <p>
+                Wikipedia: ASEAN nationals may visit Guilin (Guangxi) or Xishuangbanna (Yunnan) visa-free for up to 6 days if with an approved tour group, using specified entry/exit points, and not visiting other mainland areas.
+              </p>
+            </details>
+
+            <div style="height:10px"></div>
+
+            <details>
+              <summary><b>Pearl River Delta tour groups from Hong Kong / Macau — max 6 days</b></summary>
+              <p>
+                Wikipedia: visitors to Hong Kong/Macau can visit parts of the Pearl River Delta without a visa if:
+                (1) citizen of a country with PRC diplomatic relations,
+                (2) traveling in a HK/Macau-based tour group,
+                (3) stay ≤ 6 days,
+                (4) stay only in listed PRD cities.
+              </p>
+            </details>
+
+            <div style="height:10px"></div>
+
+            <details>
+              <summary><b>Hainan tour groups from HK/Macau — 144 hours</b></summary>
+              <p>
+                Wikipedia: since 30 July 2024, HK/Macau tour groups (2+ people) can enter Hainan visa-free for up to 144 hours.
+              </p>
+            </details>
+
+            <div style="height:10px"></div>
+
+            <details>
+              <summary><b>Tour groups exemption (Moldova, Turkmenistan, Russia)</b></summary>
+              <p>
+                Wikipedia lists visa-free for ordinary passport holders traveling in tour groups organized by authorized travel agencies:
+                Moldova (30 days), Turkmenistan (30 days), Russia (15 days).
+              </p>
+            </details>
+
+            <div style="height:10px"></div>
+
+            <details>
+              <summary><b>Cruise ship visitors (Shanghai) — 15 days</b></summary>
+              <p>
+                Wikipedia: non visa-exempt citizens traveling with tour groups on cruise ships may enter via a Shanghai cruise terminal for up to 15 days (conditions apply).
+              </p>
+            </details>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="sez visa on arrival shenzhen zhuhai xiamen 3 days 5 days">
+            <summary><b>SEZ “visa on arrival”</b> — Shenzhen (5 days), Zhuhai/Xiamen (3 days)</summary>
+            <p>
+              Wikipedia: visitors from most countries may obtain an entry visa on arrival when traveling solely to Shenzhen, Zhuhai, or Xiamen; durations differ; issuance points are specific ports. Wikipedia also lists ineligible nationalities for Shenzhen SEZ VOA.
+            </p>
+            <div class="smallNote">
+              Treat this as “edge-case travel hack,” not a default plan — policies can be suspended or applied unevenly.
+            </div>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="visa on arrival port visa emergency 2024">
+            <summary><b>Port visa / visa on arrival notes (time constraints / emergencies)</b></summary>
+            <p class="muted">
+              Wikipedia notes: effective 11 Jan 2024, travelers unable to obtain a visa in time may apply for a port visa on arrival for certain purposes (with invitation letter and documents). Wikipedia also describes emergency VOA at certain airports with strict prerequisites.
+            </p>
+          </details>
+
+          <div style="height:12px"></div>
+
+          <details class="libItem" data-tags="apec business travel card abtc 60 days">
+            <summary><b>APEC Business Travel Card (ABTC)</b> — business entry up to 60 days (if “CHN” endorsed)</summary>
+            <p>
+              Wikipedia: ABTC holders with “CHN” code may enter visa-free for business trips up to 60 days.
+            </p>
+          </details>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page" id="page-about">
+      <div class="card">
+        <div class="hd">
+          <h2>About & sources</h2>
+          <p>What this site is (and isn’t), plus the pages it’s built from.</p>
+        </div>
+        <div class="bd">
+          <p>
+            This is an <b>unofficial</b> convenience layer over public summaries and official pages.
+            China entry rules change and can depend on your exact facts (passport type, itinerary, ports, tickets, and even airline/port practice).
+          </p>
+
+          <div class="hr"></div>
+
+          <h3 style="margin:0 0 8px; font-size:14px">Primary sources</h3>
+          <ul class="list">
+            <li><a href="https://en.wikipedia.org/wiki/Visa_policy_of_mainland_China" target="_blank" rel="noreferrer">Wikipedia: Visa policy of mainland China</a></li>
+            <li><a href="https://en.nia.gov.cn/n147418/n147463/c156102/content.html" target="_blank" rel="noreferrer">National Immigration Administration (NIA): 240-hour transit policy page (English)</a></li>
+            <li><a href="https://en.nia.gov.cn/n147418/n147463/c156100/content.html" target="_blank" rel="noreferrer">National Immigration Administration (NIA): 24-hour transit policy page (English)</a> (if available; NIA pages sometimes move)</li>
+          </ul>
+
+          <div class="hr"></div>
+
+          <h3 style="margin:0 0 8px; font-size:14px">Design notes</h3>
+          <ul class="list">
+            <li>Everything is in <span class="mono">one .html file</span> so you can host it anywhere (GitHub Pages, Netlify, a cheap VPS).</li>
+            <li>The “Wizard” is deterministic rules + disclaimers; it is intentionally conservative.</li>
+            <li>The “Policy library” is where you’d expand country lists and exact ports if you want full coverage.</li>
+          </ul>
+
+          <div class="smallNote">
+            If you want, I can also package this as a tiny static site (separate JS/CSS files) or convert it to a React app.
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        Built as a UX demo. Always verify with official sources and your carrier before travel.
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // ---------------------------
+    // DATA (curated from Wikipedia + NIA summaries)
+    // ---------------------------
+
+    // Country list for the datalist (common names; add more as needed)
+    const COUNTRIES = [
+      "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria",
+      "Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia",
+      "Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada",
+      "Cape Verde","Central African Republic","Chad","Chile","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus",
+      "Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea",
+      "Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece",
+      "Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran",
+      "Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos",
+      "Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia",
+      "Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia",
+      "Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger",
+      "Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru",
+      "Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia",
+      "Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia",
+      "Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea",
+      "South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania",
+      "Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine",
+      "United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam",
+      "Yemen","Zambia","Zimbabwe"
+    ];
+
+    // 240h TWOV eligible countries (NIA list: 55)
+    const TWOV_55 = [
+      "Austria","Belgium","Czech Republic","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","Ireland",
+      "Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Norway","Poland","Portugal","Slovakia","Slovenia","Spain",
+      "Sweden","Switzerland","Monaco","Russia","United Kingdom","Ukraine","United States","Canada","Brazil","Mexico","Argentina",
+      "Chile","Australia","New Zealand","South Korea","Japan","Singapore","Brunei","United Arab Emirates","Qatar","Indonesia",
+      "Malaysia","Philippines","Thailand","Bulgaria","Romania","Croatia","Serbia","Bosnia and Herzegovina","Montenegro","North Macedonia"
+    ];
+
+    // Hainan 59 (Wikipedia list; keep as display text)
+    const HAINAN_59 = [
+      "Australia","Austria","Belgium","Canada","Czech Republic","Denmark","Finland","France","Germany","Greece","Hungary","Iceland",
+      "Indonesia","Ireland","Italy","Japan","Kazakhstan","Malaysia","Mexico","Netherlands","New Zealand","Norway","Philippines",
+      "Poland","Portugal","Russia","Singapore","Spain","South Korea","Sweden","Switzerland","Thailand","Ukraine","United Arab Emirates",
+      "United Kingdom (British citizens)","United States","Argentina","Brazil","Chile","Belarus","Bosnia and Herzegovina","Montenegro",
+      "North Macedonia","Serbia","Qatar","Monaco","Brunei","Maldives","Mauritius","Seychelles","Ecuador","Fiji","Papua New Guinea",
+      "Solomon Islands","Tonga","Vanuatu","Cambodia","Laos","Myanmar"
+    ];
+
+    // Visa-free entry: 30 days permanent (Wikipedia snapshot-like list; adjust as you maintain)
+    const VF_30_PERMANENT = [
+      "Barbados","Bahamas","Belarus (annual cap noted)","Ecuador (Wikipedia notes suspension)","Fiji","Grenada","Mauritius (also listed as 60-day in some summaries—check current)",
+      "Qatar","Serbia","Seychelles","Singapore","Suriname","Tonga","United Arab Emirates"
+    ];
+
+    // Temporary 30-day visa-free until 31 Dec 2026 (Wikipedia description)
+    // (EU list is long; we store as text groups to keep UI readable)
+    const VF_30_TEMPORARY_TEXT =
+      "EU member states (except Czech Republic and Lithuania, per Wikipedia note) + " +
+      "Australia, New Zealand, Norway, Switzerland, United Kingdom, Ireland, " +
+      "Japan, South Korea, Singapore, Malaysia (as listed), and others listed in Wikipedia’s temporary regime.";
+
+    // ---------------------------
+    // UI INIT
+    // ---------------------------
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function initCountryDatalist(){
+      const dl = $("#countryList");
+      dl.innerHTML = COUNTRIES.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // switches state
+    const flags = {
+      thirdCountry: false,
+      leavePort: false,
+      multiCity: false,
+      hkMacauGroup: false
+    };
+
+    function initSwitches(){
+      $$("#switches .pill").forEach(p => {
+        p.addEventListener("click", () => {
+          const k = p.getAttribute("data-flag");
+          flags[k] = !flags[k];
+          p.classList.toggle("active", flags[k]);
+        });
+      });
+    }
+
+    function setBadge(kind, text){
+      const badge = $("#badge");
+      badge.classList.remove("ok","warn","bad");
+      badge.classList.add(kind);
+      $("#badgeText").textContent = text;
+    }
+
+    function setResult(rule, headline, summary, outcome, why, conditions, nextSteps, sources){
+      $("#ruleTag").textContent = `rule: ${rule}`;
+      $("#headline").textContent = headline;
+      $("#summary").textContent = summary;
+
+      $("#kvs").style.display = "grid";
+      $("#detailsWrap").style.display = "block";
+      $("#kvOutcome").textContent = outcome;
+      $("#kvWhy").textContent = why;
+
+      const condEl = $("#conditions");
+      condEl.innerHTML = (conditions || []).map(x => `<li>${escapeHtml(x)}</li>`).join("");
+
+      const nextEl = $("#nextSteps");
+      nextEl.innerHTML = (nextSteps || []).map(x => `<li>${escapeHtml(x)}</li>`).join("");
+
+      const srcEl = $("#sources");
+      srcEl.innerHTML = (sources || []).map(s => {
+        const [label, url] = s;
+        return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a></li>`;
+      }).join("");
+    }
+
+    // ---------------------------
+    // RULE LOGIC (conservative)
+    // ---------------------------
+    function normalizeCountry(x){
+      return (x || "").trim();
+    }
+
+    function isInList(country, list){
+      return list.some(x => x.toLowerCase() === country.toLowerCase());
+    }
+
+    function check(){
+      const country = normalizeCountry($("#nationality").value);
+      const purpose = $("#purpose").value;
+      const days = Number($("#days").value || 0);
+      const scope = $("#scope").value;
+
+      const sources = [
+        ["Wikipedia: Visa policy of mainland China", "https://en.wikipedia.org/wiki/Visa_policy_of_mainland_China"],
+        ["NIA: 240-hour transit policy (English)", "https://en.nia.gov.cn/n147418/n147463/c156102/content.html"]
+      ];
+
+      if(!country){
+        setBadge("warn", "Missing info");
+        setResult("—","Please enter a nationality.","Pick a passport nationality to continue.","—","—",
+          ["The wizard can’t run without a nationality."],
+          ["Enter a nationality (e.g., Canada, Mexico)."],
+          sources
+        );
+        return;
+      }
+
+      // Work / study / journalism: almost always visa required
+      if(["work","study","journalism"].includes(purpose)){
+        setBadge("bad", "Visa likely required");
+        setResult("visa-required",
+          "You almost certainly need a visa in advance.",
+          "Work, study, and journalism/reporting are not covered by the common short-stay waivers and typically require pre-approval and the correct visa class.",
+          "Visa required (likely).",
+          "Your stated purpose is in a category that usually requires a visa and approvals.",
+          [
+            "Even if you qualify for a transit waiver, certain activities are excluded (work/study/reporting).",
+            "Airline and border officer discretion can matter."
+          ],
+          [
+            "Check the PRC embassy/consulate site serving your jurisdiction for visa category requirements.",
+            "If you were aiming for transit, consider changing plan to a true airside connection under 24h TWOV (if eligible) and not engaging in restricted activities."
+          ],
+          sources
+        );
+        return;
+      }
+
+      // Transit pathways
+      if(purpose === "transit"){
+        if(!flags.thirdCountry){
+          setBadge("warn","Likely not eligible");
+          setResult("transit-needs-onward",
+            "Transit waivers require onward travel to a third country/region.",
+            "Both 24-hour TWOV and 240-hour TWOV depend on confirmed onward travel to a third country/region.",
+            "Not eligible unless you have onward tickets.",
+            "You didn’t indicate confirmed onward tickets to a third country/region.",
+            [
+              "Your itinerary must be A → China → B where B is different from A.",
+              "You need confirmed onward tickets (often with a seat) and valid documents for the destination."
+            ],
+            [
+              "Confirm onward booking to a third country/region.",
+              "Re-run the wizard once you have your onward itinerary."
+            ],
+            sources
+          );
+          return;
+        }
+
+        // 24h TWOV baseline (most nationalities)
+        if(days <= 1){
+          setBadge("ok","24-hour TWOV likely");
+          const conditions = [
+            "You must remain in the port’s restricted area unless issued a temporary entry permit.",
+            "Carry confirmed onward tickets and destination entry documents.",
+            "Port/airline practice can vary."
+          ];
+          if(flags.leavePort) conditions.unshift("Because you want to go landside, you may need a temporary entry permit.");
+          if(flags.multiCity) conditions.unshift("Multiple stops are sometimes permitted under 24h TWOV, but can complicate eligibility.");
+
+          setResult("24h-twov",
+            "Likely eligible for 24-hour transit without a visa (TWOV).",
+            "For short international connections (≤24h) with onward travel to a third country/region, 24h TWOV is commonly available at open ports—subject to the ‘stay in restricted area’ condition unless you obtain a temporary entry permit.",
+            "No visa needed if conditions met (likely).",
+            "Your stay is ≤ 24 hours and you indicated onward travel.",
+            conditions,
+            [
+              "Keep boarding passes / itinerary handy; airlines sometimes pre-check TWOV eligibility.",
+              "If you want to leave the airport, ask immigration about a temporary entry permit on arrival."
+            ],
+            sources
+          );
+          return;
+        }
+
+        // 240-hour TWOV (55 countries)
+        if(isInList(country, TWOV_55) && days <= 10){
+          setBadge("ok","240-hour TWOV possible");
+          setResult("240h-twov",
+            "You may qualify for 240-hour (10-day) visa-free transit.",
+            "Your nationality is on the NIA 55-country list, and your requested stay is within 240 hours—if your itinerary is truly transit to a third country/region and you use a designated port and stay within permitted areas.",
+            "No visa needed if conditions met (possible).",
+            "55-country eligibility + ≤10 days + transit itinerary.",
+            [
+              "Itinerary must be third-country/region (A → China → B, with B ≠ A).",
+              "Entry/exit must be through designated ports and within permitted areas.",
+              "Bring confirmed onward ticket and documents for the destination.",
+              "Airline and border discretion apply."
+            ],
+            [
+              "Check whether your planned entry port is currently designated for 240-hour TWOV and what the permitted travel area is.",
+              "Keep a printed itinerary and hotel bookings (often requested)."
+            ],
+            sources
+          );
+          return;
+        }
+
+        // If not 55-country or >10 days
+        setBadge("warn","Transit waiver uncertain");
+        setResult("transit-uncertain",
+          "Transit waiver may not fit your case as entered.",
+          "If you are not in the 55-country list or you want more than 10 days, 240-hour transit likely won’t apply; you might still be eligible for 24-hour TWOV if your total time is ≤ 24 hours.",
+          "Visa may be required (or shorten transit).",
+          "Your input doesn’t match the common 240-hour eligibility path.",
+          [
+            "If you can reduce your in-China time to ≤24 hours, 24-hour TWOV might work.",
+            "Otherwise you may need a visa in advance."
+          ],
+          [
+            "Consider adjusting itinerary to a tighter connection (≤24 hours) if you want to avoid a visa.",
+            "Otherwise, check PRC embassy/consulate visa requirements for your purpose."
+          ],
+          sources
+        );
+        return;
+      }
+
+      // Hainan-only path
+      if(scope === "hainan"){
+        const eligible = isInList(country, HAINAN_59.map(x => x.replace(" (British citizens)","")));
+        if(eligible && days <= 30 && (purpose === "tourism" || purpose === "business" || purpose === "family" || purpose === "other")){
+          setBadge("ok","Hainan waiver possible");
+          setResult("hainan-30",
+            "You may qualify for Hainan visa-free entry (up to 30 days).",
+            "Wikipedia describes a Hainan-only visa-free program for 59 countries for up to 30 days (with purpose constraints).",
+            "No visa needed if conditions met (possible).",
+            "Hainan-only scope + country listed + ≤30 days.",
+            [
+              "This is generally Hainan-only — onward travel to other mainland provinces usually requires a visa.",
+              "Work/study are excluded.",
+              "Airline check-in staff may require proof your itinerary stays within Hainan."
+            ],
+            [
+              "Verify current Hainan list and entry conditions on official channels and your carrier.",
+              "Keep hotel bookings and onward travel docs ready."
+            ],
+            sources
+          );
+          return;
+        } else {
+          setBadge("warn","Hainan waiver uncertain");
+          setResult("hainan-uncertain",
+            "Hainan visa-free entry may not apply based on your inputs.",
+            "Either your nationality isn’t on the common Hainan list, your stay is >30 days, or your purpose falls outside typical Hainan waiver purposes.",
+            "Visa may be required.",
+            "Input does not match the usual Hainan waiver path.",
+            [
+              "If you’re transiting, consider TWOV instead (24h or 240h if eligible).",
+              "Otherwise, a visa is likely required."
+            ],
+            [
+              "Check PRC embassy/consulate guidance for your nationality and purpose.",
+              "If you only need a short stop, re-run as “transit” with a third-country itinerary."
+            ],
+            sources
+          );
+          return;
+        }
+      }
+
+      // Tour group schemes
+      if(scope === "prdtour"){
+        if(flags.hkMacauGroup && days <= 6){
+          setBadge("ok","PRD tour waiver (maybe)");
+          setResult("prd-tour",
+            "You may qualify for the Pearl River Delta tour-group waiver (up to 6 days).",
+            "Wikipedia describes a waiver for eligible travelers visiting from Hong Kong/Macau with an approved HK/Macau-based tour group, staying only in listed PRD cities and ≤6 days.",
+            "No visa needed if conditions met (possible).",
+            "You indicated HK/Macau approved tour group + ≤6 days.",
+            [
+              "You must stay only within the allowed PRD cities and follow the tour program.",
+              "Eligibility can depend on nationality and diplomatic-relations requirement (per Wikipedia)."
+            ],
+            [
+              "Confirm with your tour operator that your nationality is eligible and which PRD cities are covered.",
+              "Carry tour confirmation documents for check-in and immigration."
+            ],
+            sources
+          );
+          return;
+        } else {
+          setBadge("warn","Tour waiver not triggered");
+          setResult("prd-tour-uncertain",
+            "Pearl River Delta tour-group waiver likely does not apply as entered.",
+            "This waiver generally depends on traveling from HK/Macau with an approved tour group, and staying ≤6 days within the permitted PRD cities.",
+            "Visa likely required (unless another pathway fits).",
+            "Tour-group condition wasn’t selected or trip length exceeds the scheme.",
+            [
+              "If you are transiting, consider TWOV instead.",
+              "Otherwise, a regular visa is likely required."
+            ],
+            [
+              "If you’re using a tour operator, ask them to confirm eligibility and documentation.",
+              "Otherwise, check visa requirements with a PRC consulate."
+            ],
+            sources
+          );
+          return;
+        }
+      }
+
+      if(scope === "aseantour"){
+        // Minimal heuristic: nationality is ASEAN list (not complete; conservative)
+        const ASEAN = ["Brunei","Cambodia","Indonesia","Laos","Malaysia","Myanmar","Philippines","Singapore","Thailand","Vietnam"];
+        if(isInList(country, ASEAN) && days <= 6){
+          setBadge("ok","ASEAN tour scheme (maybe)");
+          setResult("asean-tour",
+            "You may qualify for the ASEAN tour-group scheme (up to 6 days) for Guilin or Xishuangbanna.",
+            "Wikipedia describes visa-free access for ASEAN nationals traveling with an approved tour group to specific areas (Guilin/Xishuangbanna) for up to 6 days, without visiting other mainland areas.",
+            "No visa needed if conditions met (possible).",
+            "ASEAN nationality + ≤6 days + limited areas.",
+            [
+              "Must be with an approved tour group and follow the permitted itinerary/ports.",
+              "Must not travel outside the permitted areas."
+            ],
+            [
+              "Confirm the exact entry/exit ports and itinerary with the tour operator.",
+              "Carry tour documentation at check-in."
+            ],
+            sources
+          );
+          return;
+        } else {
+          setBadge("warn","ASEAN scheme unlikely");
+          setResult("asean-tour-uncertain",
+            "ASEAN tour-group scheme likely doesn’t apply as entered.",
+            "This scheme is limited to ASEAN nationals, specific areas, and ≤6 days with an approved tour group.",
+            "Visa likely required (unless transit applies).",
+            "Input doesn’t match the scheme constraints.",
+            [
+              "If you’re transiting, consider TWOV instead.",
+              "Otherwise you likely need a visa."
+            ],
+            [
+              "If you’re ASEAN and using a tour operator, confirm the scheme and ports.",
+              "Otherwise, check PRC visa requirements."
+            ],
+            sources
+          );
+          return;
+        }
+      }
+
+      if(scope === "sezvoa"){
+        setBadge("warn","SEZ VOA is edge-case");
+        setResult("sez-voa",
+          "SEZ visa on arrival exists but is an edge-case plan.",
+          "Wikipedia describes visas on arrival for limited stays to specific Special Economic Zones (e.g., Shenzhen, Zhuhai, Xiamen), with ineligible nationalities and port-specific issuance.",
+          "Possible, but not recommended as Plan A.",
+          "SEZ VOA can be suspended or applied unevenly; carriers may refuse boarding without a pre-arranged visa.",
+          [
+            "Eligibility varies by nationality and specific port.",
+            "Stay is limited to the SEZ area; onward travel deeper into mainland will require a visa.",
+            "Bring strong documentation (hotel, return ticket, funds)."
+          ],
+          [
+            "If you can, get a visa in advance or route through TWOV transit instead.",
+            "If you must rely on SEZ VOA, verify current port practice via official channels and your carrier."
+          ],
+          sources
+        );
+        return;
+      }
+
+      // Default: general mainland short stay — likely visa required unless in visa-free list (not fully modeled here)
+      setBadge("warn","Likely visa required");
+      setResult("default",
+        "Likely: you need a visa for a normal mainland visit.",
+        "Outside special waivers (visa-free country list, Hainan-only, transit programs, or tour schemes), most visitors need a visa in advance for mainland China.",
+        "Visa required (likely).",
+        "Your inputs don’t match a modeled waiver or transit pathway.",
+        [
+          "Some nationalities have visa-free entry for short stays (see Policy library).",
+          "If you are connecting internationally, you might qualify for TWOV transit instead."
+        ],
+        [
+          "Check whether your nationality appears in the visa-free lists in Policy library.",
+          "If not, check PRC embassy/consulate visa requirements for your purpose."
+        ],
+        sources
+      );
+    }
+
+    function reset(){
+      $("#nationality").value = "";
+      $("#purpose").value = "tourism";
+      $("#days").value = 10;
+      $("#scope").value = "mainland";
+      for(const k of Object.keys(flags)){ flags[k] = false; }
+      $$("#switches .pill").forEach(p => p.classList.remove("active"));
+      setBadge("warn","Not checked yet");
+      $("#ruleTag").textContent = "rule: —";
+      $("#headline").textContent = "Enter your trip details and hit “Check eligibility.”";
+      $("#summary").textContent = "We’ll show likely visa requirements for short stays, transit, and major special schemes.";
+      $("#kvs").style.display = "none";
+      $("#detailsWrap").style.display = "none";
+    }
+
+    function loadExample(){
+      $("#nationality").value = "Canada";
+      $("#purpose").value = "transit";
+      $("#days").value = 7;
+      $("#scope").value = "mainland";
+      flags.thirdCountry = true;
+      flags.leavePort = true;
+      flags.multiCity = false;
+      flags.hkMacauGroup = false;
+      $$("#switches .pill").forEach(p => {
+        const k = p.getAttribute("data-flag");
+        p.classList.toggle("active", !!flags[k]);
+      });
+      check();
+    }
+
+    // ---------------------------
+    // LIBRARY: populate lists + search
+    // ---------------------------
+    function initLibrary(){
+      $("#twov55").textContent = TWOV_55.join(", ");
+      $("#hainan59").textContent = HAINAN_59.join(", ");
+      $("#vf30Permanent").textContent = VF_30_PERMANENT.join("; ");
+      $("#vf30Temporary").textContent = VF_30_TEMPORARY_TEXT;
+
+      const expandAll = () => $$(".libItem").forEach(d => d.open = true);
+      const collapseAll = () => $$(".libItem").forEach(d => d.open = false);
+
+      $("#btnExpandAll").addEventListener("click", expandAll);
+      $("#btnCollapseAll").addEventListener("click", collapseAll);
+
+      $("#libSearch").addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        $$(".libItem").forEach(d => {
+          const tags = (d.getAttribute("data-tags") || "").toLowerCase();
+          const text = d.textContent.toLowerCase();
+          const show = !q || tags.includes(q) || text.includes(q);
+          d.style.display = show ? "" : "none";
+          if(show && q) d.open = true;
+        });
+      });
+    }
+
+    // ---------------------------
+    // NAV TABS
+    // ---------------------------
+    function initTabs(){
+      const tabs = $$(".tab");
+      const pages = {
+        wizard: $("#page-wizard"),
+        library: $("#page-library"),
+        about: $("#page-about")
+      };
+      tabs.forEach(t => {
+        t.addEventListener("click", () => {
+          tabs.forEach(x => x.classList.remove("active"));
+          t.classList.add("active");
+          const k = t.getAttribute("data-tab");
+          Object.entries(pages).forEach(([name, el]) => el.classList.toggle("active", name === k));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // ---------------------------
+    // BOOT
+    // ---------------------------
+    initCountryDatalist();
+    initSwitches();
+    initLibrary();
+    initTabs();
+
+    $("#btnCheck").addEventListener("click", check);
+    $("#btnReset").addEventListener("click", reset);
+    $("#btnExample").addEventListener("click", loadExample);
+  </script>
+</body>
+</html>

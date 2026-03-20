@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>China Visa Requirements Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .header-bar {
+            background: #26374a;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-bar h1 {
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .intro-section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 4px solid #26374a;
+        }
+
+        .intro-section h2 {
+            color: #26374a;
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .intro-section p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .question-container {
+            background: white;
+            padding: 40px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question-header {
+            border-bottom: 3px solid #26374a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #26374a;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            color: #333;
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .question-subtitle {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .country-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ccc;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+
+        .country-select:focus {
+            outline: none;
+            border-color: #26374a;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ccc;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #26374a;
+        }
+
+        .number-input {
+            width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #ccc;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: #26374a;
+        }
+
+        .radio-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .radio-option {
+            border: 2px solid #d3d3d3;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            position: relative;
+        }
+
+        .radio-option:hover {
+            border-color: #26374a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .radio-option.selected {
+            border-color: #26374a;
+            background: #f0f4f8;
+        }
+
+        .radio-content {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .radio-icon {
+            width: 60px;
+            height: 60px;
+            margin-right: 20px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8eef3;
+            border-radius: 4px;
+        }
+
+        .radio-icon svg {
+            width: 35px;
+            height: 35px;
+            fill: #26374a;
+        }
+
+        .radio-text {
+            flex: 1;
+        }
+
+        .radio-text h3 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .radio-text p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .checkbox-option {
+            border: 2px solid #d3d3d3;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-option:hover {
+            border-color: #26374a;
+        }
+
+        .checkbox-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .checkbox-option.checked {
+            border-color: #26374a;
+            background: #f0f4f8;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #26374a;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a2633;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #26374a;
+            border: 2px solid #26374a;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4f8;
+        }
+
+        .result-container {
+            background: white;
+            padding: 40px;
+            display: none;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-banner {
+            background: #26374a;
+            color: white;
+            padding: 30px;
+            margin: -40px -40px 30px -40px;
+        }
+
+        .result-banner h2 {
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .result-banner .status {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .result-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-left: 4px solid #26374a;
+        }
+
+        .result-section h3 {
+            color: #26374a;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .result-section p {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .result-section ul {
+            padding-left: 25px;
+            color: #333;
+        }
+
+        .result-section li {
+            margin-bottom: 10px;
+            line-height: 1.7;
+        }
+
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .alert-box strong {
+            color: #856404;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #26374a;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-left: 4px solid #26374a;
+        }
+
+        .step-list li::before {
+            content: "Step " counter(step-counter);
+            display: block;
+            font-weight: 600;
+            color: #26374a;
+            margin-bottom: 5px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 2px dotted #26374a;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 300px;
+            background-color: #26374a;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #26374a transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <div class="header-content">
+            <h1>People's Republic of China - Visa Requirements Tool</h1>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="intro-section">
+            <h2>Find out if you need a visa to visit mainland China</h2>
+            <p>This tool will help you determine your visa requirements for mainland China based on your citizenship, purpose of visit, duration of stay, and specific circumstances. The assessment takes into account all available visa exemptions, special economic zone programs, transit options, and regional visa policies.</p>
+        </div>
+
+        <!-- Question 1: Citizenship -->
+        <div class="question-container active" id="q1">
+            <div class="question-header">
+                <div class="question-number">QUESTION 1</div>
+                <h2 class="question-title">What is your citizenship?</h2>
+                <p class="question-subtitle">Select the country that issued your passport</p>
+            </div>
+            <div class="input-group">
+                <label for="citizenship">Country of citizenship</label>
+                <div class="select-wrapper">
+                    <select id="citizenship" class="country-select">
+                        <option value="">Select a country...</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="nextQuestion(1)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Question 2: Purpose -->
+        <div class="question-container" id="q2">
+            <div class="question-header">
+                <div class="question-number">QUESTION 2</div>
+                <h2 class="question-title">What is the main purpose of your visit?</h2>
+                <p class="question-subtitle">Select the option that best describes your reason for traveling to China</p>
+            </div>
+            <div class="radio-grid">
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="tourism">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M14,6L10.25,11L13.1,14.8L11.5,16C9.81,13.75 7,10 7,10L1,18H23L14,6Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Tourism / Leisure</h3>
+                            <p>Sightseeing, vacation, visiting tourist attractions</p>
+                        </div>
+                    </div>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="business">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M20,6H12L10,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8A2,2 0 0,0 20,6M14,16H10V14H14V16M17,12H7V10H17V12Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Business / Commercial</h3>
+                            <p>Trade activities, meetings, conferences, market research</p>
+                        </div>
+                    </div>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="work">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V8A2,2 0 0,1 4,6H8V4A2,2 0 0,1 10,2M14,6V4H10V6H14Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Work / Employment</h3>
+                            <p>Working for a Chinese company or organization</p>
+                        </div>
+                    </div>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="study">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Study / Education</h3>
+                            <p>Attending school, university, or educational programs</p>
+                        </div>
+                    </div>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="family">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12,12.75C13.63,12.75 15.07,13.14 16.24,13.65C17.32,14.13 18,15.21 18,16.38V17H6V16.39C6,15.21 6.68,14.13 7.76,13.66C8.93,13.14 10.37,12.75 12,12.75M4,13C5.1,13 6,12.1 6,11C6,9.9 5.1,9 4,9C2.9,9 2,9.9 2,11C2,12.1 2.9,13 4,13M5.13,14.1C4.76,14.04 4.39,14 4,14C3.01,14 2.07,14.21 1.22,14.58C0.48,14.9 0,15.62 0,16.43V17H4.5V16.39C4.5,15.56 4.73,14.78 5.13,14.1M20,13C21.1,13 22,12.1 22,11C22,9.9 21.1,9 20,9C18.9,9 18,9.9 18,11C18,12.1 18.9,13 20,13M24,16.43C24,15.62 23.5,14.9 22.78,14.58C21.93,14.21 20.99,14 20,14C19.61,14 19.24,14.04 18.87,14.1C19.27,14.78 19.5,15.56 19.5,16.39V17H24V16.43M12,6C13.66,6 15,7.34 15,9C15,10.66 13.66,12 12,12C10.34,12 9,10.66 9,9C9,7.34 10.34,6 12,6Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Visit Family / Friends</h3>
+                            <p>Visiting relatives or friends residing in China</p>
+                        </div>
+                    </div>
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="purpose" value="transit">
+                    <div class="radio-content">
+                        <div class="radio-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z"/></svg>
+                        </div>
+                        <div class="radio-text">
+                            <h3>Transit / Layover</h3>
+                            <p>Passing through China to reach another destination</p>
+                        </div>
+                    </div>
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="prevQuestion(2)">Back</button>
+                <button class="btn btn-primary" onclick="nextQuestion(2)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Question 3: Duration -->
+        <div class="question-container" id="q3">
+            <div class="question-header">
+                <div class="question-number">QUESTION 3</div>
+                <h2 class="question-title">How many days will you stay in China?</h2>
+                <p class="question-subtitle">Enter the total number of days from entry to departure</p>
+            </div>
+            <div class="input-group">
+                <label for="days">Number of days</label>
+                <input type="number" id="days" class="number-input" min="1" max="365" placeholder="e.g., 15">
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="prevQuestion(3)">Back</button>
+                <button class="btn btn-primary" onclick="nextQuestion(3)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Question 4: Destinations -->
+        <div class="question-container" id="q4">
+            <div class="question-header">
+                <div class="question-number">QUESTION 4</div>
+                <h2 class="question-title">Where will you be visiting in China?</h2>
+                <p class="question-subtitle">Select all regions/cities you plan to visit (select at least one)</p>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="beijing">
+                    <span>Beijing</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="shanghai">
+                    <span>Shanghai</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="guangdong">
+                    <span>Guangdong Province (Guangzhou, Shenzhen)</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="hainan">
+                    <span>Hainan Province</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="tibet">
+                    <span><span class="tooltip">Tibet Autonomous Region<span class="tooltiptext">Requires special Tibet Travel Permit in addition to visa. Must join organized tour.</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="shenzhen_only">
+                    <span><span class="tooltip">Shenzhen only (Special Economic Zone)<span class="tooltiptext">Special visa on arrival available for 5 days, cannot leave Shenzhen city limits</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="zhuhai_only">
+                    <span><span class="tooltip">Zhuhai only (Special Economic Zone)<span class="tooltiptext">Special visa on arrival available for 3 days, cannot leave Zhuhai city limits</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="xiamen_only">
+                    <span><span class="tooltip">Xiamen only (Special Economic Zone)<span class="tooltiptext">Special visa on arrival available for 3 days, cannot leave Xiamen city limits</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="destination" value="other">
+                    <span>Other regions</span>
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="prevQuestion(4)">Back</button>
+                <button class="btn btn-primary" onclick="nextQuestion(4)">Continue</button>
+            </div>
+        </div>
+
+        <!-- Question 5: Special Circumstances -->
+        <div class="question-container" id="q5">
+            <div class="question-header">
+                <div class="question-number">QUESTION 5</div>
+                <h2 class="question-title">Do any of these circumstances apply to you?</h2>
+                <p class="question-subtitle">Select all that apply</p>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="none">
+                    <span>None of these apply</span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="hk_macau_resident">
+                    <span><span class="tooltip">Hong Kong or Macau permanent resident (Chinese nationality)<span class="tooltiptext">Requires Mainland Travel Permit (Home Return Permit), not a visa</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="taiwan_citizen">
+                    <span><span class="tooltip">Taiwan citizen (ROC passport)<span class="tooltiptext">Requires Taiwan Compatriot Permit, available on arrival at most airports</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="cruise">
+                    <span><span class="tooltip">Arriving by cruise ship with tour group<span class="tooltiptext">15-day visa-free entry for tour groups of 2+ people at all coastal ports</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="urgent">
+                    <span><span class="tooltip">Urgent travel - cannot get visa in time<span class="tooltiptext">Port visa (visa on arrival) available at select airports for emergency situations</span></span></span>
+                </label>
+                <label class="checkbox-option">
+                    <input type="checkbox" name="special" value="tour_group">
+                    <span><span class="tooltip">Traveling with organized tour group<span class="tooltiptext">Licensed Chinese travel agency arranging accommodation and transportation</span></span></span>
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="prevQuestion(5)">Back</button>
+                <button class="btn btn-primary" onclick="calculateResult()">Get Results</button>
+            </div>
+        </div>
+
+        <!-- Result Container -->
+        <div class="result-container" id="result">
+            <div class="result-banner">
+                <h2 id="resultTitle"></h2>
+                <p class="status" id="resultStatus"></p>
+            </div>
+            <div id="resultDetails"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="restartQuiz()">Start New Assessment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+let currentQuestion = 1;
+const totalQuestions = 7;
+let answers = {};
+
+// Comprehensive visa data
+const visaExempt90Days = ['Albania', 'Armenia', 'Bosnia and Herzegovina', 'San Marino'];
+const visaExempt60Days = ['Mauritius'];
+const visaExempt30DaysPermanent = ['Antigua and Barbuda', 'Azerbaijan', 'Bahamas', 'Barbados', 'Belarus', 'Brunei', 'Dominica', 'Ecuador', 'Fiji', 'Georgia', 'Grenada', 'Kazakhstan', 'Maldives', 'Malaysia', 'Mongolia', 'Qatar', 'Serbia', 'Samoa', 'Solomon Islands', 'Seychelles', 'Singapore', 'Suriname', 'Thailand', 'Tonga', 'United Arab Emirates', 'Uzbekistan'];
+const visaExempt30DaysTemp = ['Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Ireland', 'Italy', 'Latvia', 'Luxembourg', 'Malta', 'Netherlands', 'Poland', 'Portugal', 'Romania', 'Slovakia', 'Slovenia', 'Spain', 'Sweden', 'Andorra', 'Argentina', 'Australia', 'Bahrain', 'Brazil', 'Canada', 'Chile', 'Iceland', 'Japan', 'Kuwait', 'Liechtenstein', 'Monaco', 'Montenegro', 'New Zealand', 'Norway', 'North Macedonia', 'Oman', 'Peru', 'Russia', 'Saudi Arabia', 'South Korea', 'Switzerland', 'United Kingdom', 'Uruguay'];
+const transit240Countries = [...visaExempt30DaysTemp, 'Albania', 'Belarus', 'Bosnia and Herzegovina', 'Indonesia', 'Mexico', 'Ukraine'];
+const hainanEligible = [...transit240Countries, 'Kazakhstan', 'Malaysia', 'Philippines', 'Thailand'];
+const sezIneligible = ['Afghanistan', 'Algeria', 'Bahrain', 'Cameroon', 'Egypt', 'Iran', 'Iraq', 'Jordan', 'Kuwait', 'Lebanon', 'Liberia', 'Libya', 'Morocco', 'Oman', 'Pakistan', 'Palestine', 'Saudi Arabia', 'Somalia', 'Sri Lanka', 'Sudan', 'Syria', 'Turkey', 'Uganda', 'Yemen'];
+
+
+    if (!validateQuestion(qNum)) return;
+    
+    document.getElementById('q' + qNum).classList.remove('active');
+    currentQuestion = qNum + 1;
+    document.getElementById('q' + currentQuestion).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function prevQuestion(qNum) {
+    document.getElementById('q' + qNum).classList.remove('active');
+    currentQuestion = qNum - 1;
+    document.getElementById('q' + currentQuestion).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+
+
+function generateResult() {
+    const { citizenship, purpose, days, destinations, entry, tourgroup, special } = answers;
+    
+    // Check special circumstances first
+    if (special.includes('hk_macau_resident')) {
+        showHKMacauResult();
+        return;
+    }
+    if (special.includes('taiwan_citizen')) {
+        showTaiwanResult();
+        return;
+    }
+    
+    // Check visa exemptions
+    const isVisaExempt90 = visaExempt90Days.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isVisaExempt60 = visaExempt60Days.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isVisaExempt30Perm = visaExempt30DaysPermanent.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isVisaExempt30Temp = visaExempt30DaysTemp.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isTransit240 = transit240Countries.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isHainanEligible = hainanEligible.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    const isSEZIneligible = sezIneligible.some(c => citizenship.toLowerCase().includes(c.toLowerCase()));
+    
+    // Special programs
+    if (destinations.includes('hainan') && destinations.length === 1 && isHainanEligible && days <= 30 && !tourgroup) {
+        showHainanVisaFreeResult();
+        return;
+    }
+    
+    const sezOnly = destinations.filter(d => d.endsWith('_only'));
+    if (sezOnly.length > 0 && destinations.length === 1 && !isSEZIneligible) {
+        showSEZVisaResult();
+        return;
+    }
+    
+    if (entry === 'cruise' && tourgroup && days <= 15) {
+        showCruiseVisaFreeResult();
+        return;
+    }
+    
+    if (purpose === 'transit' && days <= 1 && isTransit240) {
+        show24HourTransitResult();
+        return;
+    }
+    
+    if (purpose === 'transit' && days <= 10 && isTransit240) {
+        show240HourTransitResult();
+        return;
+    }
+    
+    // Regular visa exemptions
+    if ((isVisaExempt90 && days <= 90) || (isVisaExempt60 && days <= 60) || 
+        (isVisaExempt30Perm && days <= 30) || (isVisaExempt30Temp && days <= 30)) {
+        let maxDays = 30;
+        if (isVisaExempt90) maxDays = 90;
+        else if (isVisaExempt60) maxDays = 60;
+        showVisaExemptResult(maxDays, isVisaExempt30Temp);
+        return;
+    }
+    
+    // Port visa for urgent cases
+    if (special.includes('urgent')) {
+        showPortVisaResult();
+        return;
+    }
+    
+    // Regular visa required
+    showRegularVisaResult();
+}
+
+function showHKMacauResult() {
+    document.getElementById('resultTitle').textContent = 'Mainland Travel Permit Required';
+    document.getElementById('resultStatus').textContent = 'You need a Home Return Permit, not a visa';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="result-section">
+            <h3>What You Need</h3>
+            <p><strong>Mainland Travel Permit for Hong Kong and Macao Residents</strong> (Home Return Permit)</p>
+            <ul>
+                <li>Validity: 10 years (adults) or 5 years (under 18)</li>
+                <li>Allows unlimited stay in mainland China</li>
+                <li>Serves as your ID card in mainland China</li>
+                <li>No visa needed - this permit replaces visa requirements</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Application Process</h3>
+            <ol class="step-list">
+                <li>First-time applicants: Apply through China Travel Service (CTS) in Hong Kong or Macau</li>
+                <li>Bring: Hong Kong/Macau ID card, passport photo, application form</li>
+                <li>Processing time: Approximately 7-10 working days</li>
+                <li>Renewal: Can be done in mainland China or Hong Kong/Macau</li>
+            </ol>
+        </div>
+        <div class="alert-box">
+            <strong>Important:</strong> You cannot use your Hong Kong SAR or Macau SAR passport to enter mainland China. The Home Return Permit is mandatory for all Chinese nationals who are permanent residents of Hong Kong or Macau.
+        </div>
+    `;
+}
+
+function showTaiwanResult() {
+    document.getElementById('resultTitle').textContent = 'Taiwan Compatriot Permit Required';
+    document.getElementById('resultStatus').textContent = 'You need a Mainland Travel Permit for Taiwan Residents';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="result-section">
+            <h3>What You Need</h3>
+            <p><strong>Mainland Travel Permit for Taiwan Residents</strong></p>
+            <p>Two options available:</p>
+            <ul>
+                <li><strong>5-year permit:</strong> Apply through travel agencies in Taiwan or CTS in Hong Kong/Macau</li>
+                <li><strong>Single-entry permit:</strong> Available on arrival at 40+ airports (CNY 150)</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>On-Arrival Application</h3>
+            <p>Available at: Beijing, Shanghai, Guangzhou, Shenzhen, Xiamen, and 35+ other airports</p>
+            <p><strong>Requirements:</strong></p>
+            <ul>
+                <li>Taiwan (ROC) passport with 3+ months validity</li>
+                <li>Taiwan National ID card</li>
+                <li>Return ticket</li>
+                <li>2 passport-sized photos</li>
+                <li>Fee: CNY 150</li>
+            </ul>
+            <p>Valid for up to 3 months, can be extended by applying for long-term permit locally</p>
+        </div>
+        <div class="alert-box">
+            <strong>Important:</strong> ROC passports are not accepted for entry into mainland China. You must use the Taiwan Compatriot Permit.
+        </div>
+    `;
+}
+
+function showHainanVisaFreeResult() {
+    document.getElementById('resultTitle').textContent = 'Hainan Visa-Free Entry Available';
+    document.getElementById('resultStatus').textContent = 'No visa required for stays up to 30 days in Hainan';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="success-box">
+            <strong>Good news!</strong> Citizens of ${answers.citizenship} can visit Hainan Province visa-free for up to 30 days.
+        </div>
+        <div class="result-section">
+            <h3>Program Details</h3>
+            <ul>
+                <li>Maximum stay: 30 days</li>
+                <li>Entry point: Haikou Meilan Airport or Sanya Phoenix Airport</li>
+                <li>Movement restriction: Hainan Province only</li>
+                <li>Allowed purposes: Tourism, business, conferences, family visits, medical treatment</li>
+                <li>Not allowed: Work or study</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Entry Requirements</h3>
+            <ul>
+                <li>Valid passport (6+ months validity)</li>
+                <li>Return or onward ticket</li>
+                <li>Hotel reservation in Hainan</li>
+                <li>No need for travel agency arrangement (as of July 2019)</li>
+            </ul>
+        </div>
+        <div class="alert-box">
+            <strong>Note:</strong> You must stay within Hainan Province. If you want to visit other parts of China, you will need a regular visa.
+        </div>
+    `;
+}
+
+function showSEZVisaResult() {
+    const sez = answers.destinations[0].replace('_only', '');
+    const sezName = sez === 'shenzhen' ? 'Shenzhen' : sez === 'zhuhai' ? 'Zhuhai' : 'Xiamen';
+    const validDays = sez === 'shenzhen' ? 5 : 3;
+    
+    document.getElementById('resultTitle').textContent = 'Special Economic Zone Visa on Arrival Available';
+    document.getElementById('resultStatus').textContent = `${validDays}-day visa available on arrival in ${sezName}`;
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="info-box">
+            <strong>Special program:</strong> You can obtain a visa on arrival for ${sezName} Special Economic Zone.
+        </div>
+        <div class="result-section">
+            <h3>Program Details</h3>
+            <ul>
+                <li>Maximum stay: ${validDays} days (starting from day after arrival)</li>
+                <li>Movement restriction: ${sezName} city only - cannot travel to other parts of China</li>
+                <li>Fee: Varies by nationality (approximately CNY 168-956)</li>
+                <li>Processing: Immediate upon arrival</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Entry Points for ${sezName}</h3>
+            ${sez === 'shenzhen' ? '<ul><li>Luohu Port</li><li>Huanggang Port Control Point</li><li>Fuyong Ferry Terminal</li><li>Shekou Passenger Terminal</li></ul>' : ''}
+            ${sez === 'zhuhai' ? '<ul><li>Gongbei Port of Entry</li><li>Hengqin Port</li><li>Jiuzhou Port</li></ul>' : ''}
+            ${sez === 'xiamen' ? '<ul><li>Xiamen Gaoqi International Airport</li></ul>' : ''}
+        </div>
+        <div class="result-section">
+            <h3>Requirements</h3>
+            <ul>
+                <li>Valid passport</li>
+                <li>Passport photo</li>
+                <li>Hotel reservation in ${sezName}</li>
+                <li>Return ticket</li>
+            </ul>
+        </div>
+        <div class="alert-box">
+            <strong>Important:</strong> This visa ONLY allows you to stay in ${sezName}. If you want to visit other parts of China, you must apply for a regular Chinese visa before your trip.
+        </div>
+    `;
+}
+
+function showCruiseVisaFreeResult() {
+    document.getElementById('resultTitle').textContent = 'Cruise Ship Visa-Free Entry';
+    document.getElementById('resultStatus').textContent = 'No visa required for cruise ship tour groups';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="success-box">
+            <strong>Good news!</strong> Tour groups on cruise ships can enter China visa-free for up to 15 days.
+        </div>
+        <div class="result-section">
+            <h3>Program Details</h3>
+            <ul>
+                <li>Maximum stay: 15 days (from day after arrival)</li>
+                <li>Minimum group size: 2 people</li>
+                <li>Must stay with cruise ship for entire trip</li>
+                <li>No passport stamps - no arrival/departure cards needed</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Eligible Cruise Ports</h3>
+            <p>All coastal cruise terminals including:</p>
+            <ul>
+                <li>Shanghai, Tianjin, Dalian, Qingdao</li>
+                <li>Guangzhou, Shenzhen, Xiamen</li>
+                <li>Haikou, Sanya, Beihai</li>
+                <li>Lianyungang, Wenzhou, Zhoushan</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Allowed Regions</h3>
+            <p>Can visit all coastal provinces and Beijing:</p>
+            <ul>
+                <li>Beijing, Shanghai, Tianjin, Guangdong, Fujian, Hainan</li>
+                <li>Hebei, Jiangsu, Shandong, Liaoning, Zhejiang, Guangxi</li>
+            </ul>
+        </div>
+    `;
+}
+
+function show24HourTransitResult() {
+    document.getElementById('resultTitle').textContent = '24-Hour Transit Without Visa';
+    document.getElementById('resultStatus').textContent = 'Visa-free transit available';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="success-box">
+            <strong>Eligible!</strong> You can transit through China without a visa for up to 24 hours.
+        </div>
+        <div class="result-section">
+            <h3>Requirements</h3>
+            <ul>
+                <li>Passport valid for at least 3 months</li>
+                <li>Confirmed ticket to third country (not country of origin) within 24 hours</li>
+                <li>Available at most major Chinese airports</li>
+                <li>Can stay in airport or leave to visit city</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Key Airports with Direct Transit (No Immigration)</h3>
+            <p>At these airports, you can stay airside without passing immigration:</p>
+            <ul>
+                <li>Beijing Capital & Daxing, Shanghai Pudong, Guangzhou</li>
+                <li>Chengdu Tianfu, Shenzhen, Xi'an, Hangzhou</li>
+                <li>And 11 other major hub airports</li>
+            </ul>
+        </div>
+        <div class="alert-box">
+            <strong>Not eligible if:</strong> You have Chinese visa refusal stamps, violated Chinese laws in past 5 years, or flying between US territories only (without third country stop).
+        </div>
+        <div class="info-box">
+            <strong>Longer layover?</strong> Check if you qualify for 240-hour (10-day) visa-free transit for more time to explore!
+        </div>
+    `;
+}
+
+function show240HourTransitResult() {
+    document.getElementById('resultTitle').textContent = '240-Hour (10-Day) Visa-Free Transit';
+    document.getElementById('resultStatus').textContent = 'Extended visa-free transit available';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="success-box">
+            <strong>Great news!</strong> Citizens of ${answers.citizenship} are eligible for 240-hour (10-day) visa-free transit.
+        </div>
+        <div class="result-section">
+            <h3>Program Benefits</h3>
+            <ul>
+                <li>Stay up to 240 hours (10 days) - counted from 00:00 day after arrival</li>
+                <li>Can travel within 24 approved provinces/municipalities</li>
+                <li>Enter and exit from different approved ports</li>
+                <li>Perfect for exploring major cities during layover</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Requirements</h3>
+            <ul>
+                <li>Passport valid for 3+ months beyond arrival</li>
+                <li>Ticket to third country/region (first destination must differ from origin)</li>
+                <li>Visa for destination country if required</li>
+                <li>Enter/exit through designated ports</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Approved Entry/Exit Ports (47 airports, 14 seaports, 4 land ports)</h3>
+            <p><strong>Major airports:</strong> Beijing (Capital & Daxing), Shanghai (Pudong & Hongqiao), Guangzhou, Shenzhen, Chengdu (Shuangliu & Tianfu), Xi'an, Hangzhou, Chongqing, and 38 others</p>
+            <p><strong>Seaports:</strong> Shanghai, Tianjin, Qingdao, Xiamen, Shenzhen (Shekou), and 9 others</p>
+            <p><strong>Land ports:</strong> Hengqin (Macau), HZMB Zhuhai Port (HK/Macau), West Kowloon (HK), Mohan Railway (Laos)</p>
+        </div>
+        <div class="result-section">
+            <h3>Where You Can Travel</h3>
+            <p>Free movement within these 24 provinces/municipalities/regions:</p>
+            <div class="table-container">
+                <table>
+                    <tr><td>Beijing, Tianjin, Hebei</td><td>Shanghai, Jiangsu, Zhejiang, Anhui</td></tr>
+                    <tr><td>Guangdong, Guangxi (select cities), Hainan</td><td>Liaoning, Shandong, Henan, Hubei, Hunan</td></tr>
+                    <tr><td>Fujian, Sichuan (select cities), Chongqing</td><td>Shaanxi, Yunnan (select cities), Guizhou</td></tr>
+                    <tr><td>Heilongjiang (Harbin only)</td><td>Jiangxi (Nanchang, Jingdezhen only)</td></tr>
+                    <tr><td>Shanxi (Taiyuan, Datong only)</td><td></td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="alert-box">
+            <strong>Important:</strong> Hong Kong, Macau, and Taiwan are considered separate jurisdictions. Flying HK→Beijing→HK does NOT qualify (same origin/destination). Must register with police within 24 hours.
+        </div>
+    `;
+}
+
+function showPortVisaResult() {
+    document.getElementById('resultTitle').textContent = 'Port Visa (Visa on Arrival) Available';
+    document.getElementById('resultStatus').textContent = 'Emergency visa service for urgent travel needs';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="info-box">
+            <strong>Urgent travel option:</strong> Port visa available on arrival for emergency situations where you couldn't obtain a visa in time.
+        </div>
+        <div class="result-section">
+            <h3>Eligible Purposes</h3>
+            <ul>
+                <li>Non-diplomatic, official business activities</li>
+                <li>Investment and entrepreneurship</li>
+                <li>Private affairs</li>
+                <li>Visiting relatives</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Available Airports</h3>
+            <p><strong>1-month stay:</strong> Shanghai Pudong, Shanghai Hongqiao, Chengdu Shuangliu, Chengdu Tianfu, Fuzhou, Xiamen</p>
+            <p><strong>3-month stay:</strong> Beijing Capital (extendable to 6 months)</p>
+            <p><strong>No time restriction:</strong> Guangzhou, Shenzhen, Qingdao, Kunming, Xi'an, Haikou, Sanya, Guilin, Wuhan, Yantai, Weihai, Chongqing</p>
+        </div>
+        <div class="result-section">
+            <h3>Required Documents</h3>
+            <ul>
+                <li>Valid passport</li>
+                <li>Invitation letter from Chinese sponsor</li>
+                <li>Documents proving urgency</li>
+                <li>Passport photo</li>
+                <li>Return ticket (for Shanghai, Chengdu, Fuzhou, Xiamen)</li>
+            </ul>
+        </div>
+        <div class="alert-box">
+            <strong>Important:</strong> Strongly recommend confirming with the port visa facility BEFORE traveling that your visa will be issued. Airlines may require this confirmation before boarding. Availability varies by nationality and port - some nationalities restricted to Beijing/Shanghai/Chengdu only.
+        </div>
+    `;
+}
+
+function showVisaExemptResult(maxDays, isTemp) {
+    document.getElementById('resultTitle').textContent = 'No Visa Required';
+    document.getElementById('resultStatus').textContent = `Visa-free entry for up to ${maxDays} days`;
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="success-box">
+            <strong>Good news!</strong> Citizens of ${answers.citizenship} can enter China visa-free for tourism, business, or family visits.
+        </div>
+        ${isTemp ? '<div class="alert-box"><strong>Note:</strong> This is a temporary policy valid until December 31, 2026.</div>' : ''}
+        <div class="result-section">
+            <h3>Entry Requirements</h3>
+            <ul>
+                <li>Valid passport (minimum 6 months validity)</li>
+                <li>Return or onward ticket</li>
+                <li>Proof of accommodation (hotel booking)</li>
+                <li>Sufficient funds for stay</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>What You Can Do</h3>
+            <ul>
+                <li>Tourism and sightseeing</li>
+                <li>Business visits and meetings</li>
+                <li>Visit family and friends</li>
+                <li>Attend conferences</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>What You Cannot Do</h3>
+            <ul>
+                <li>Work or receive payment</li>
+                <li>Study or attend courses</li>
+                <li>Extend stay beyond ${maxDays} days without applying for proper visa</li>
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Important Reminders</h3>
+            <ul>
+                <li>Register with local police within 24 hours (hotels do this automatically)</li>
+                <li>Keep passport with you at all times</li>
+                <li>Maximum stay: ${maxDays} days from date of entry</li>
+            </ul>
+        </div>
+        ${answers.destinations.includes('tibet') ? '<div class="alert-box"><strong>Tibet Travel:</strong> Even though you don\'t need a visa, you still need a Tibet Travel Permit to visit Tibet. Apply through a travel agency 15-20 days before your trip. Cost: approximately CNY 150-200.</div>' : ''}
+    `;
+}
+
+function showRegularVisaResult() {
+    let visaType = '';
+    let description = '';
+    
+    if (answers.purpose === 'tourism') {
+        visaType = 'L (Tourist) Visa';
+        description = 'For tourism and sightseeing';
+    } else if (answers.purpose === 'business') {
+        visaType = 'M (Business) Visa';
+        description = 'For commercial and trade activities';
+    } else if (answers.purpose === 'work') {
+        visaType = 'Z (Work) Visa';
+        description = 'For employment in China';
+    } else if (answers.purpose === 'study') {
+        if (answers.days > 180) {
+            visaType = 'X1 (Long-term Study) Visa';
+            description = 'For studies longer than 180 days';
+        } else {
+            visaType = 'X2 (Short-term Study) Visa';
+            description = 'For studies up to 180 days';
+        }
+    } else if (answers.purpose === 'family') {
+        if (answers.days > 180) {
+            visaType = 'Q1 (Family Reunion) Visa';
+            description = 'For family reunion longer than 180 days';
+        } else {
+            visaType = 'Q2 (Family Visit) Visa';
+            description = 'For visiting family up to 180 days';
+        }
+    } else {
+        visaType = 'G (Transit) Visa';
+        description = 'For transit through China';
+    }
+    
+    document.getElementById('resultTitle').textContent = 'Chinese Visa Required';
+    document.getElementById('resultStatus').textContent = 'You need to apply for a visa before traveling';
+    document.getElementById('resultDetails').innerHTML = `
+        <div class="result-section">
+            <h3>Visa Type Required</h3>
+            <p><strong>${visaType}</strong></p>
+            <p>${description}</p>
+            ${(visaType.includes('X1') || visaType.includes('Z') || visaType.includes('Q1')) ? '<p class="alert-box"><strong>Important:</strong> You must apply for a residence permit at the local Public Security Bureau within 30 days of arrival in China.</p>' : ''}
+        </div>
+        <div class="result-section">
+            <h3>Application Process</h3>
+            <ol class="step-list">
+                <li>Complete online application form V.2013 (available at Chinese embassy/consulate website)</li>
+                <li>Gather required documents (see below)</li>
+                <li>Submit application to Chinese embassy/consulate or authorized Visa Application Service Center</li>
+                <li>Provide biometric data (fingerprints) if aged 14-70</li>
+                <li>Pay visa fee</li>
+                <li>Collect visa after processing</li>
+            </ol>
+        </div>
+        <div class="result-section">
+            <h3>Required Documents</h3>
+            <ul>
+                <li>Valid passport (6+ months validity, at least 2 blank visa pages)</li>
+                <li>Completed and signed application form</li>
+                <li>Recent passport photo (48mm × 33mm, white background)</li>
+                <li>Letter of invitation from Chinese host/company/institution</li>
+                ${answers.purpose === 'tourism' ? '<li>Hotel reservations and return flight ticket</li>' : ''}
+                ${answers.purpose === 'business' ? '<li>Business invitation letter from Chinese company</li><li>Business license of inviting company</li>' : ''}
+                ${answers.purpose === 'work' ? '<li>Work permit notification letter</li><li>Invitation from Chinese employer</li>' : ''}
+                ${answers.purpose === 'study' ? '<li>Admission notice from Chinese school</li><li>JW201 or JW202 form</li>' : ''}
+                ${answers.purpose === 'family' ? '<li>Proof of relationship (marriage certificate, birth certificate, etc.)</li><li>Copy of relative\'s Chinese ID or residence permit</li>' : ''}
+            </ul>
+        </div>
+        <div class="result-section">
+            <h3>Processing Time & Fees</h3>
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Service</th>
+                        <th>Processing Time</th>
+                        <th>Typical Fee</th>
+                    </tr>
+                    <tr>
+                        <td>Regular</td>
+                        <td>4-7 business days</td>
+                        <td>$30-$185 USD (varies by nationality)</td>
+                    </tr>
+                    <tr>
+                        <td>Express</td>
+                        <td>2-3 business days</td>
+                        <td>+$20-$30 USD</td>
+                    </tr>
+                    <tr>
+                        <td>Rush</td>
+                        <td>1 business day</td>
+                        <td>+$40-$50 USD (if available)</td>
+                    </tr>
+                </table>
+            </div>
+            <p>Note: If using a Visa Application Service Center, additional service fee of $30-50 USD applies</p>
+        </div>
+        ${answers.destinations.includes('tibet') ? '<div class="alert-box"><strong>Tibet Travel Permit:</strong> In addition to your visa, you need a Tibet Travel Permit to visit Tibet. Apply through a travel agency 15-20 days before departure. You must join an organized tour. Cost: CNY 150-200. Additional Alien\'s Travel Permit (ATP) required for areas outside Lhasa and Nagqu.</div>' : ''}
+        <div class="info-box">
+            <strong>Biometric Data:</strong> Since May 2018, applicants aged 14-70 must provide fingerprints in person at the visa application center or embassy/consulate. This is mandatory and cannot be waived.
+        </div>
+    `;
+}
+
+function restartQuiz() {
+    currentQuestion = 1;
+    answers = {};
+    document.getElementById('result').classList.remove('active');
+    document.getElementById('q1').classList.add('active');
+    document.getElementById('citizenship').value = '';
+    document.getElementById('days').value = '';
+    document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+    document.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.checkbox-option').forEach(el => el.classList.remove('checked'));
+    window.scrollTo(0, 0);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    // Radio button selection
+    document.querySelectorAll('.radio-option').forEach(option => {
+        option.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            const name = radio.name;
+            document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                r.closest('.radio-option').classList.remove('selected');
+            });
+            this.classList.add('selected');
+            radio.checked = true;
+        });
+    });
+
+    // Checkbox selection
+    document.querySelectorAll('.checkbox-option').forEach(option => {
+        option.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'INPUT') {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+            }
+            const checkbox = this.querySelector('input[type="checkbox"]');
+            
+            // Handle "none" checkbox
+            if (checkbox.value === 'none' && checkbox.checked) {
+                document.querySelectorAll('input[name="special"]').forEach(cb => {
+                    if (cb.value !== 'none') {
+                        cb.checked = false;
+                        cb.closest('.checkbox-option').classList.remove('checked');
+                    }
+                });
+            } else if (checkbox.checked && checkbox.value !== 'none') {
+                const noneBox = document.querySelector('input[name="special"][value="none"]');
+                if (noneBox) {
+                    noneBox.checked = false;
+                    noneBox.closest('.checkbox-option').classList.remove('checked');
+                }
+            }
+            
+            this.classList.toggle('checked', checkbox.checked);
+        });
+    });
+});
+
+// Populate country dropdown
+const countries = [
+    "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
+    "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+    "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon",
+    "Canada", "Cape Verde", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica",
+    "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "DR Congo", "East Timor",
+    "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland",
+    "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea",
+    "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq",
+    "Ireland", "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati",
+    "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein",
+    "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania",
+    "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
+    "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia",
+    "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines",
+    "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa",
+    "San Marino", "São Tomé and Príncipe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia",
+    "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden",
+    "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia",
+    "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+    "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('citizenship');
+    countries.forEach(country => {
+        const option = document.createElement('option');
+        option.value = country;
+        option.textContent = country;
+        select.appendChild(option);
+    });
+});
+    </script>
+</body>
+</html>
